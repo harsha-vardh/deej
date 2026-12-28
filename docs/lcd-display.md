@@ -55,6 +55,8 @@ reports a cumulative change of at least 0.5 percentage points. It refreshes the
 audio-session list using Deej's existing five-second minimum refresh interval.
 The LCD shows the session's actual Windows volume and returns to media/app
 information one second after the last meaningful Windows volume change.
+Changes made through `deej.unmapped` are labeled `UNMAPPED APPS` instead of
+being attributed to an arbitrary background session.
 
 ## Display protocol
 

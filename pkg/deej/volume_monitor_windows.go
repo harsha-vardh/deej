@@ -48,8 +48,8 @@ func (m *sessionMap) setupAudioVolumeMonitoring() {
 
 				currentValues := make(map[Session]float32)
 				changes := []LCDVolumeChange{}
-				activeApps := []string{}
 				foregroundAudioApp := ""
+				hasUnmappedTarget := m.hasUnmappedSliderTarget()
 				m.lock.Lock()
 				for _, sessions := range m.m {
 					for _, session := range sessions {
@@ -59,8 +59,15 @@ func (m *sessionMap) setupAudioVolumeMonitoring() {
 						if !seen || !m.sessionMappedForLCD(session) {
 							lastReported[session] = volume
 						} else if meaningfulWindowsVolumeChange(baseline, volume) {
+							sourceName := session.Key()
+							if _, isAppSession := session.(*wcaSession); isAppSession && hasUnmappedTarget && !m.sessionMapped(session) {
+								// deej.unmapped controls a group of app sessions. Do
+								// not attribute a group adjustment to whichever app
+								// happens to sort first (for example, a wallpaper app).
+								sourceName = "deej.unmapped"
+							}
 							changes = append(changes, LCDVolumeChange{
-								SourceName: session.Key(),
+								SourceName: sourceName,
 								Percent:    volume,
 								Delta:      float32(math.Abs(float64(volume - baseline))),
 							})
@@ -76,7 +83,6 @@ func (m *sessionMap) setupAudioVolumeMonitoring() {
 							continue
 						}
 						name := strings.ToLower(appSession.processName)
-						activeApps = append(activeApps, name)
 						if _, isForeground := foreground[name]; isForeground {
 							foregroundAudioApp = name
 						}
@@ -90,11 +96,11 @@ func (m *sessionMap) setupAudioVolumeMonitoring() {
 					}
 				}
 
+				// Do not choose an arbitrary active session when no foreground
+				// process matches. Background apps that retain an idle audio
+				// session (for example, wallpaper software) are not the user's
+				// current audio source and should not replace media information.
 				activeApp := foregroundAudioApp
-				if activeApp == "" && len(activeApps) > 0 {
-					sort.Strings(activeApps)
-					activeApp = activeApps[0]
-				}
 				if activeApp != currentApp {
 					currentApp = activeApp
 					m.deej.serial.updateLCDActiveApp(activeApp)
@@ -118,6 +124,10 @@ func (m *sessionMap) sessionMappedForLCD(session Session) bool {
 	if m.sessionMapped(session) {
 		return true
 	}
+	return m.hasDynamicSliderMapping()
+}
+
+func (m *sessionMap) hasDynamicSliderMapping() bool {
 	hasDynamicMapping := false
 	m.deej.config.SliderMapping.iterate(func(_ int, targets []string) {
 		for _, target := range targets {
@@ -128,4 +138,17 @@ func (m *sessionMap) sessionMappedForLCD(session Session) bool {
 		}
 	})
 	return hasDynamicMapping
+}
+
+func (m *sessionMap) hasUnmappedSliderTarget() bool {
+	hasUnmapped := false
+	m.deej.config.SliderMapping.iterate(func(_ int, targets []string) {
+		for _, target := range targets {
+			if strings.EqualFold(strings.TrimSpace(target), "deej.unmapped") {
+				hasUnmapped = true
+				return
+			}
+		}
+	})
+	return hasUnmapped
 }
