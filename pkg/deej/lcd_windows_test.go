@@ -41,3 +41,34 @@ func TestSelectLCDVolumeChangeSuppressesAppsAfterMaster(t *testing.T) {
 		t.Fatalf("expected app report after master quiet period, got %#v (master=%t display=%t)", change, masterChanged, display)
 	}
 }
+
+func TestLCDMediaTitleDoesNotShowSessionWithoutMetadataAsPlayback(t *testing.T) {
+	title := lcdMediaTitle(lcdMediaInfo{
+		Title:   "Wallpaper Engine",
+		Playing: true,
+	}, "")
+	if title != "" {
+		t.Fatalf("expected idle title when no metadata or foreground app is available, got %q", title)
+	}
+}
+
+func TestLCDMediaTitleFallsBackToForegroundAudioApp(t *testing.T) {
+	title := lcdMediaTitle(lcdMediaInfo{
+		Title:   "Spotify",
+		Playing: true,
+	}, "brave.exe")
+	if title != "BRAVE" {
+		t.Fatalf("expected foreground audio app fallback, got %q", title)
+	}
+}
+
+func TestLCDMediaTitleKeepsAvailableMediaMetadata(t *testing.T) {
+	title := lcdMediaTitle(lcdMediaInfo{
+		Title:       "Song - Artist",
+		HasMetadata: true,
+		Playing:     true,
+	}, "brave.exe")
+	if title != "Song - Artist" {
+		t.Fatalf("expected media metadata title, got %q", title)
+	}
+}

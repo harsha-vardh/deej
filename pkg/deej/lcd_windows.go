@@ -170,18 +170,7 @@ func readLCDMedia(logger *zap.SugaredLogger, command *exec.Cmd, output io.ReadCl
 }
 
 func (sio *SerialIO) showLCDMedia(info lcdMediaInfo, activeApp string) {
-	title := strings.TrimSpace(info.Title)
-	if !info.HasMetadata {
-		if app := strings.TrimSpace(activeApp); app != "" {
-			title = lcdAudioSourceName(app)
-		}
-	}
-	if !info.Playing || title == "" {
-		title = strings.TrimSpace(activeApp)
-		if title != "" {
-			title = lcdAudioSourceName(title)
-		}
-	}
+	title := lcdMediaTitle(info, activeApp)
 	if title == "" {
 		_ = sio.writeLCDCommand("D|I")
 		return
@@ -197,6 +186,20 @@ func (sio *SerialIO) showLCDMedia(info lcdMediaInfo, activeApp string) {
 		}
 	}
 	_ = sio.writeLCDCommand(fmt.Sprintf("D|M|%d|%s", percent, lcdSafeText(title)))
+}
+
+func lcdMediaTitle(info lcdMediaInfo, activeApp string) string {
+	title := strings.TrimSpace(info.Title)
+	// The helper also returns an app ID as title when GSMTC has no media
+	// metadata. Do not show that as a playing item; use a foreground audio app
+	// if available, otherwise let the LCD show its idle message.
+	if !info.HasMetadata || !info.Playing || title == "" {
+		title = strings.TrimSpace(activeApp)
+		if title != "" {
+			title = lcdAudioSourceName(title)
+		}
+	}
+	return title
 }
 
 func lcdAudioSourceName(source string) string {
