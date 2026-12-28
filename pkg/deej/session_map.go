@@ -3,10 +3,12 @@ package deej
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/micmonay/keybd_event"
 	"github.com/omriharel/deej/pkg/deej/util"
 	"github.com/thoas/go-funk"
 	"go.uber.org/zap"
@@ -16,8 +18,9 @@ type sessionMap struct {
 	deej   *Deej
 	logger *zap.SugaredLogger
 
-	m    map[string][]Session
-	lock sync.Locker
+	m           map[string][]Session
+	lock        sync.Locker
+	refreshLock sync.Mutex
 
 	sessionFinder SessionFinder
 
@@ -81,6 +84,8 @@ func (m *sessionMap) initialize() error {
 
 	m.setupOnConfigReload()
 	m.setupOnSliderMove()
+	m.setupOnButtonEvent()
+	m.setupAudioVolumeMonitoring()
 
 	return nil
 }
@@ -149,8 +154,23 @@ func (m *sessionMap) setupOnSliderMove() {
 	}()
 }
 
+func (m *sessionMap) setupOnButtonEvent() {
+	buttonEventsChannel := m.deej.serial.SubscribeToButtonEvents()
+
+	go func() {
+		for {
+			select {
+			case event := <-buttonEventsChannel:
+				m.handleButtonEvent(event)
+			}
+		}
+	}()
+}
+
 // performance: explain why force == true at every such use to avoid unintended forced refresh spams
 func (m *sessionMap) refreshSessions(force bool) {
+	m.refreshLock.Lock()
+	defer m.refreshLock.Unlock()
 
 	// make sure enough time passed since the last refresh, unless force is true in which case always clear
 	if !force && m.lastSessionRefresh.Add(minTimeBetweenSessionRefreshes).After(time.Now()) {
@@ -268,6 +288,21 @@ func (m *sessionMap) handleSliderMoveEvent(event SliderMoveEvent) {
 		// when a session's SetVolume call errored, such as in the case of a stale master session
 		// (or another, more catastrophic failure happens)
 		m.refreshSessions(true)
+	}
+}
+
+func (m *sessionMap) handleButtonEvent(event ButtonEvent) {
+	if event.Value == 0 {
+		kb, err := keybd_event.NewKeyBonding()
+
+		i, err := strconv.Atoi(m.deej.config.ButtonMapping[strconv.Itoa(event.ButtonID)][0])
+		kb.SetKeys(i)
+		m.logger.Debugw("Triggering button", "keycodeint", i)
+		// m.logger.Debug(0xAD + 0xFFF)
+		err = kb.Launching()
+		if err != nil {
+			panic(err)
+		}
 	}
 }
 

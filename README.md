@@ -8,6 +8,12 @@ deej is an **open-source hardware volume mixer** for Windows and Linux PCs. It l
 
 > **_New:_** [work-in-progress deej FAQ](./docs/faq/faq.md)!
 
+## About this fork
+
+This repository extends [deej](https://github.com/omriharel/deej), the open-source hardware volume mixer created by Omri Harel and its contributors. It retains the upstream MIT license and credits. The remappable Arduino button support is carried forward from the [Miodec deej fork](https://github.com/Miodec/deej).
+
+This fork adds an optional 16x2 I2C LCD for Arduino Uno. On Windows, it can show media titles and playback progress, plus mapped audio-session volume when the volume changes. See the [LCD setup guide](./docs/lcd-display.md) for wiring and setup.
+
 deej consists of a [lightweight desktop client](#features) written in Go, and an Arduino-based hardware setup that's simple and cheap to build. [**Check out some versions built by members of our community!**](./community.md)
 
 **[Download the latest release](https://github.com/omriharel/deej/releases/latest) | [Video demonstration](https://youtu.be/VoByJ4USMr8) | [Build video by Tech Always](https://youtu.be/x2yXbFiiAeI)**

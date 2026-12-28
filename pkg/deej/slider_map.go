@@ -23,6 +23,16 @@ func newSliderMap() *sliderMap {
 func sliderMapFromConfigs(userMapping map[string][]string, internalMapping map[string][]string) *sliderMap {
 	resultMap := newSliderMap()
 
+	// Keep Deej usable with a newly created or empty config. The original
+	// defaultSliderMapping is the documented first-slider master control, but
+	// it was never applied when both config sources were empty.
+	if len(userMapping) == 0 && len(internalMapping) == 0 {
+		defaultSliderMapping.iterate(func(sliderIdx int, targets []string) {
+			resultMap.set(sliderIdx, append([]string(nil), targets...))
+		})
+		return resultMap
+	}
+
 	// copy targets from user config, ignoring empty values
 	for sliderIdxString, targets := range userMapping {
 		sliderIdx, _ := strconv.Atoi(sliderIdxString)
