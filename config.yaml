@@ -11,7 +11,7 @@ slider_mapping:
   1: brave.exe
   2: chrome.exe
   3:
-    - Marvel-Win64-Shipping.exe
+    - discord.exe
     - deej.unmapped
   4: mic
 
@@ -27,11 +27,11 @@ slider_mapping:
 # If the number of buttons is not the same, deej might crash
 #
 button_mapping:
-  0: 4216
-  1: 4217
-  2: 4216
-  3: 4215
-  4: 4216
+  0: 4219
+  1: 4220
+  2: 4221
+  3: 4222
+  4: 4223
 
 
 # set this to true if you want the controls inverted (i.e. top is 0%, bottom is 100%)
