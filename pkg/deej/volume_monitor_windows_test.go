@@ -16,3 +16,15 @@ func TestMeaningfulWindowsVolumeChangeFiltersSmallFluctuations(t *testing.T) {
 		t.Fatal("meaningful decrease should be reported")
 	}
 }
+
+func TestWallpaperEngineIsNotLCDMediaFallback(t *testing.T) {
+	if !isWallpaperEngineProcess("wallpaper64.exe") {
+		t.Fatal("wallpaper64.exe should not be used as the current-media fallback")
+	}
+	if !isWallpaperEngineProcess("WALLPAPER32") {
+		t.Fatal("wallpaper32 should be recognized without an extension")
+	}
+	if isWallpaperEngineProcess("brave.exe") {
+		t.Fatal("real browser audio sessions should remain eligible")
+	}
+}

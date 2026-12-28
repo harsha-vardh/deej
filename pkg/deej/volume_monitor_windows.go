@@ -83,7 +83,7 @@ func (m *sessionMap) setupAudioVolumeMonitoring() {
 							continue
 						}
 						name := strings.ToLower(appSession.processName)
-						if _, isForeground := foreground[name]; isForeground {
+						if _, isForeground := foreground[name]; isForeground && !isWallpaperEngineProcess(name) {
 							foregroundAudioApp = name
 						}
 					}
@@ -118,6 +118,15 @@ func (m *sessionMap) setupAudioVolumeMonitoring() {
 			}
 		}
 	}()
+}
+
+// Wallpaper Engine can keep an active Windows audio session for live
+// wallpapers even when there is no media to display. Keep its volume included
+// in deej.unmapped, but don't use it as the LCD's current-media fallback.
+func isWallpaperEngineProcess(processName string) bool {
+	name := strings.ToLower(strings.TrimSpace(processName))
+	name = strings.TrimSuffix(name, ".exe")
+	return name == "wallpaper64" || name == "wallpaper32"
 }
 
 func (m *sessionMap) sessionMappedForLCD(session Session) bool {
