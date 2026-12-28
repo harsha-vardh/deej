@@ -72,3 +72,15 @@ func TestLCDMediaTitleKeepsAvailableMediaMetadata(t *testing.T) {
 		t.Fatalf("expected media metadata title, got %q", title)
 	}
 }
+
+func TestLCDMediaTitleIgnoresWallpaperEngineSession(t *testing.T) {
+	title := lcdMediaTitle(lcdMediaInfo{
+		Title:       "wallpaper64",
+		AppName:     "wallpaper64.exe",
+		HasMetadata: true,
+		Playing:     true,
+	}, "wallpaper64.exe")
+	if title != "" {
+		t.Fatalf("expected wallpaper engine to stay off the media screen, got %q", title)
+	}
+}

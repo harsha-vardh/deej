@@ -20,7 +20,7 @@ $mediaType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMed
 $timelineState = $null
 
 while ($true) {
-    $record = [ordered]@{ title = ''; percent = -1; hasProgress = $false; hasMetadata = $false; playing = $false }
+    $record = [ordered]@{ title = ''; appName = ''; percent = -1; hasProgress = $false; hasMetadata = $false; playing = $false }
     try {
         $current = $manager.GetCurrentSession()
         $currentAppId = if ($null -ne $current) { [string]$current.SourceAppUserModelId } else { '' }
@@ -57,6 +57,7 @@ while ($true) {
                 if ($hasMetadata) { $score += 1 }
                 $candidate = [ordered]@{
                     appId = $appId
+                    appName = $appName
                     title = $title
                     hasMetadata = $hasMetadata
                     status = $status
@@ -95,6 +96,7 @@ while ($true) {
         if ($candidates.Count -gt 0) {
             $selected = $candidates | Sort-Object score -Descending | Select-Object -First 1
             $record.title = $selected.title
+            $record.appName = $selected.appName
             $record.hasMetadata = $selected.hasMetadata
             $record.playing = $true
             if ($selected.hasProgress) {

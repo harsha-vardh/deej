@@ -20,6 +20,7 @@ import (
 
 type lcdMediaInfo struct {
 	Title       string `json:"title"`
+	AppName     string `json:"appName"`
 	Percent     int    `json:"percent"`
 	HasProgress bool   `json:"hasProgress"`
 	HasMetadata bool   `json:"hasMetadata"`
@@ -189,6 +190,9 @@ func (sio *SerialIO) showLCDMedia(info lcdMediaInfo, activeApp string) {
 }
 
 func lcdMediaTitle(info lcdMediaInfo, activeApp string) string {
+	if isWallpaperEngineProcess(info.AppName) {
+		return ""
+	}
 	title := strings.TrimSpace(info.Title)
 	// The helper also returns an app ID as title when GSMTC has no media
 	// metadata. Do not show that as a playing item; use a foreground audio app
